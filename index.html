@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Follow Diff: who doesn't follow you back</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>↔️</text></svg>"
+    />
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+    <main class="mx-auto max-w-7xl px-4 py-10">
+      <header class="mb-8 text-center">
+        <h1
+          class="bg-linear-to-r from-fuchsia-600 via-rose-500 to-amber-500 bg-clip-text text-4xl font-extrabold tracking-tight text-transparent"
+        >
+          Follow Diff
+        </h1>
+        <p class="mt-2 text-slate-500 dark:text-slate-400">
+          <span class="block">See who doesn't follow you back.</span>
+          <span class="block">Your files are read in this browser and never uploaded.</span>
+        </p>
+      </header>
+
+      <label
+        id="drop"
+        class="block cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 bg-white p-8 text-center transition focus-within:ring-2 focus-within:ring-fuchsia-500 hover:border-fuchsia-400 dark:border-slate-700 dark:bg-slate-900"
+      >
+        <input id="files" type="file" accept=".json,application/json" multiple class="sr-only" />
+        <span class="block text-lg font-semibold">Drop your JSON files here or click to choose</span>
+        <span class="mt-1 block text-sm text-slate-500 dark:text-slate-400"
+          ><code>followers_1.json</code> (and _2, _3…) + <code>following.json</code></span
+        >
+        <span class="mt-4 flex justify-center gap-2 text-sm">
+          <span id="status-followers"></span>
+          <span id="status-following"></span>
+        </span>
+      </label>
+
+      <details class="mt-3 text-sm text-slate-500 dark:text-slate-400">
+        <summary class="cursor-pointer">How do I get these files?</summary>
+        <ol class="mt-2 list-decimal space-y-1 pl-5">
+          <li>Open Instagram → <b>Settings</b> → <b>Accounts Center</b>.</li>
+          <li>Go to <b>Your information and permissions</b> → <b>Export your information</b>.</li>
+          <li>Pick <b>Followers and following</b>.</li>
+          <li>Choose the format <b>JSON</b>.</li>
+          <li>Choose the date range <b>All time</b>.</li>
+          <li>Unzip and use the files in <code>connections/followers_and_following/</code>.</li>
+        </ol>
+      </details>
+
+      <p
+        id="error"
+        role="alert"
+        class="mt-4 hidden rounded-xl bg-rose-100 px-4 py-3 text-sm text-rose-800 dark:bg-rose-950 dark:text-rose-200"
+      ></p>
+
+      <section id="results" class="mt-8 hidden">
+        <p
+          id="warning"
+          class="mb-4 hidden rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+        >
+          <b class="block">Your followers export looks incomplete.</b>
+          <span class="block">It only covers recent followers, so people who do follow you may be listed below.</span>
+          <span class="block">Export again with date range <b>All time</b>.</span>
+        </p>
+        <p id="summary" class="mb-4 text-center text-sm text-slate-500 dark:text-slate-400"></p>
+
+        <div id="tabs" class="grid grid-cols-1 gap-3 sm:grid-cols-3"></div>
+
+        <div class="my-4 flex flex-wrap gap-2">
+          <input
+            id="search"
+            type="search"
+            placeholder="Search username…"
+            aria-label="Search username"
+            class="min-w-48 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2 outline-none focus:ring-2 focus:ring-fuchsia-500 dark:border-slate-700 dark:bg-slate-900"
+          />
+          <div class="relative">
+            <select
+              id="sort"
+              aria-label="Sort"
+              class="h-full w-full cursor-pointer appearance-none rounded-xl border border-slate-300 bg-white py-2 pr-10 pl-4 outline-none focus:ring-2 focus:ring-fuchsia-500 dark:border-slate-700 dark:bg-slate-900"
+            >
+              <option value="recent">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="name">A → Z</option>
+            </select>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-slate-500"
+            >
+              <path d="m5 8 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <button
+            id="export"
+            type="button"
+            class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+          >
+            Export CSV
+          </button>
+        </div>
+
+        <label class="mb-4 flex w-fit cursor-pointer items-start gap-3 text-sm">
+          <input id="pictures" type="checkbox" role="switch" checked class="peer sr-only" />
+          <span
+            aria-hidden="true"
+            class="relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-slate-300 transition-colors peer-checked:bg-fuchsia-600 peer-focus-visible:ring-2 peer-focus-visible:ring-fuchsia-500 peer-focus-visible:ring-offset-2 after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5 dark:bg-slate-700 dark:peer-focus-visible:ring-offset-slate-950"
+          ></span>
+          <span>
+            <span class="block">Load from Instagram</span>
+            <span class="block text-slate-500 dark:text-slate-400">Profile pictures and previews.</span>
+            <span class="block text-slate-500 dark:text-slate-400">When off, nothing is loaded from Instagram.</span>
+          </span>
+        </label>
+
+        <ul id="list" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3"></ul>
+        <p id="empty" class="hidden py-10 text-center text-slate-500">Nothing here.</p>
+      </section>
+    </main>
+
+    <dialog
+      id="preview"
+      class="m-auto w-[min(92vw,26rem)] overflow-hidden rounded-2xl bg-white p-0 shadow-2xl backdrop:bg-black/60"
+    >
+      <form
+        method="dialog"
+        class="flex items-center justify-between border-b border-slate-200 px-4 py-2 text-slate-900"
+      >
+        <span id="preview-title" class="font-semibold"></span>
+        <button class="rounded-lg px-2 py-1 text-sm text-slate-500 hover:bg-slate-100">Close</button>
+      </form>
+      <div id="preview-body"></div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
