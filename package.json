@@ -11,17 +11,21 @@
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run format:check && npm run lint && npm test && npm run build"
+    "check": "npm run format:check && npm run lint && npm test && npm run build",
+    "release": "dotenv release-it"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
+    "auto-changelog": "^2.7.0",
+    "dotenv-cli": "^11.1.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "release-it": "^21.3.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0",
     "typescript-eslint": "^8.76.0",

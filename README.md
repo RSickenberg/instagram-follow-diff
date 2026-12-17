@@ -18,6 +18,14 @@ Followers and following, format **JSON**, date range **All time**.
     npm run check     # everything CI runs
     npm run build   # static site in dist/
 
+## Release
+
+Put a `GITHUB_TOKEN` in `.env` (see `.env.example`), then:
+
+    npm run release
+
+It bumps the version, updates `CHANGELOG.md`, signs the tag and drafts a GitHub release to publish.
+
 ## Deploy to GitHub Pages
 
 Push to `main`, then set Settings → Pages → Source to **GitHub Actions**.
